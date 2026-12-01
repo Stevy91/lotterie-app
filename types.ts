@@ -7,6 +7,11 @@ export interface Loterie {
    * zone n'en a aucun.
    */
   logo_url?: string | null;
+  /**
+   * Vrai si l'image a ete televersee depuis le backoffice. Faux pour un logo
+   * livre, que l'app possede deja en local et sait afficher hors ligne.
+   */
+  logo_personnalise?: boolean;
   heure_ouverture: string;
   heure_fermeture: string;
   is_active: boolean;

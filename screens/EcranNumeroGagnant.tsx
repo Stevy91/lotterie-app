@@ -77,12 +77,19 @@ export default function EcranNumeroGagnant({ onRetour }: Props) {
       const marque = LOGOS_LOTERIE.find((l) => base.toLowerCase().includes(l.motcle));
       const cle = marque?.motcle ?? base.toLowerCase();
 
-      // Le logo servi par le backoffice d'abord : c'est le seul qui connaisse
-      // les zones creees apres la publication de l'app. Les images embarquees
-      // restent en secours -- elles s'affichent sans reseau, et couvrent les
-      // terminaux dont le backoffice n'envoie pas encore logo_url.
+      // L'image EMBARQUEE d'abord quand la zone en a une : elle s'affiche sans
+      // reseau, ce qui compte sur un POS en bord de route. Le serveur ne sert
+      // que ce que l'app ne peut pas connaitre -- une image televersee, ou une
+      // zone creee apres la publication de l'app, comme Illinois.
+      //
+      // L'ordre inverse coutait les logos hors ligne : le serveur renvoie une
+      // adresse meme pour les logos livres, et l'app allait la chercher sur le
+      // reseau au lieu d'utiliser le fichier qu'elle avait sous la main.
       const distant = tirage.loterie.logo_url;
-      const logo: Source | null = distant ? { uri: distant } : (marque?.source ?? null);
+      const prefererDistant = tirage.loterie.logo_personnalise || !marque;
+      const logo: Source | null = (prefererDistant && distant)
+        ? { uri: distant }
+        : (marque?.source ?? (distant ? { uri: distant } : null));
 
       if (!map.has(cle)) {
         map.set(cle, { cle, logo, base, tirages: [] });
