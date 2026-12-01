@@ -1,6 +1,12 @@
 export interface Loterie {
   id: number;
   nom: string;
+  /**
+   * Image de la zone, servie par le backoffice. Elle vient du logo televerse
+   * sur la loterie, ou a defaut d'un logo livre reconnu par le nom. Null si la
+   * zone n'en a aucun.
+   */
+  logo_url?: string | null;
   heure_ouverture: string;
   heure_fermeture: string;
   is_active: boolean;

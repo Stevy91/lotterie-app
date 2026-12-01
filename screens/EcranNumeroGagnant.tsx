@@ -69,16 +69,31 @@ export default function EcranNumeroGagnant({ onRetour }: Props) {
   // "Texas Matin" et "TEXAS Soir" tombent dans la meme carte, meme si la casse
   // ou le libelle exact different. Sinon on regroupe par nom de base normalise.
   const groupes = (() => {
-    const map = new Map<string, { cle: string; logo: ReturnType<typeof require> | null; base: string; tirages: Tirage[] }>();
+    type Source = ReturnType<typeof require> | { uri: string };
+    const map = new Map<string, { cle: string; logo: Source | null; base: string; tirages: Tirage[] }>();
+
     for (const tirage of tirages) {
       const { base } = separerNomEtMoment(tirage.loterie.nom);
       const marque = LOGOS_LOTERIE.find((l) => base.toLowerCase().includes(l.motcle));
       const cle = marque?.motcle ?? base.toLowerCase();
+
+      // Le logo servi par le backoffice d'abord : c'est le seul qui connaisse
+      // les zones creees apres la publication de l'app. Les images embarquees
+      // restent en secours -- elles s'affichent sans reseau, et couvrent les
+      // terminaux dont le backoffice n'envoie pas encore logo_url.
+      const distant = tirage.loterie.logo_url;
+      const logo: Source | null = distant ? { uri: distant } : (marque?.source ?? null);
+
       if (!map.has(cle)) {
-        map.set(cle, { cle, logo: marque?.source ?? null, base, tirages: [] });
+        map.set(cle, { cle, logo, base, tirages: [] });
+      } else if (!map.get(cle)!.logo && logo) {
+        // Une zone du groupe a un logo, les autres non : on prend celui-la.
+        map.get(cle)!.logo = logo;
       }
+
       map.get(cle)!.tirages.push(tirage);
     }
+
     return Array.from(map.values());
   })();
 
