@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -45,6 +45,16 @@ export default function EcranDetailFiche({ ticketId, utilisateur, onRetour }: Pr
   // des mariages, et il applique les limites de mise. Un editeur de secours
   // serait forcement moins complet, et il faudrait le maintenir en double.
   const [ficheDeDepart, setFicheDeDepart] = useState<FicheDeDepart | null>(null);
+
+  /**
+   * Cle anti-doublon du rejeu en cours.
+   *
+   * Gardee entre deux tentatives : si le vendeur reappuie apres un echec
+   * reseau, la MEME cle repart et le serveur rend la fiche qu'il a deja
+   * creee au lieu d'en faire une seconde. Remise a zero une fois le rejeu
+   * abouti, sinon rejouer deux fois de suite renverrait la premiere fiche.
+   */
+  const cleRejeu = useRef<string | null>(null);
 
   useEffect(() => {
     charger();
@@ -195,13 +205,27 @@ export default function EcranDetailFiche({ ticketId, utilisateur, onRetour }: Pr
       const modele = modeleDeMises();
       const crees: TicketResponse[] = [];
 
+      // Cle anti-doublon, comme a la vente. Le rejeu n'en avait pas : un appel
+      // trop long etait abandonne cote POS, le vendeur reappuyait, et le
+      // serveur -- qui avait bien enregistre la premiere -- en creait une
+      // seconde. C'est ce qui produisait deux fiches identiques a deux minutes
+      // d'intervalle.
+      if (cleRejeu.current === null) {
+        cleRejeu.current = `rejeu-${ticket.id}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      }
+
       for (const tirageId of zonesChoisies) {
         const reponse = await appelApi('/tickets', {
           method: 'POST',
           body: JSON.stringify({
+            // Une cle par ZONE : chaque zone donne sa propre fiche.
+            cle_idempotence: `${cleRejeu.current}-${tirageId}`,
             mises: modele.map((m) => ({ ...m, tirage_id: tirageId })),
           }),
-        });
+          // Meme delai qu'a la vente : une fiche de plusieurs dizaines de
+          // mises depasse les 15 secondes par defaut, et c'est precisement
+          // cet abandon qui faisait reessayer le vendeur.
+        }, 60000);
 
         if (!reponse.ok) {
           const erreur = await reponse.json();
@@ -221,6 +245,10 @@ export default function EcranDetailFiche({ ticketId, utilisateur, onRetour }: Pr
       // sans cette proposition il fallait sortir de l'ecran, retrouver la
       // nouvelle fiche dans la liste, l'ouvrir, puis l'imprimer -- une par
       // zone. On imprime les fiches REJOUEES, pas celle d'origine.
+      // Rejeu abouti : la cle a fait son office. Sans cette remise a zero,
+      // rejouer une seconde fois la meme fiche renverrait la premiere.
+      cleRejeu.current = null;
+
       const numeros = crees.map((t) => t.numero_ticket).join(', ');
       alerteConfirmation(
         crees.length > 1 ? `${crees.length} fiches rejouees` : 'Fiche rejouee',
