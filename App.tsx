@@ -19,6 +19,7 @@ import EcranParametre from './screens/EcranParametre';
 import EcranRapport from './screens/EcranRapport';
 import EcranScanner from './screens/EcranScanner';
 import PopupGlobal from './screens/PopupGlobal';
+import { chargerLangue } from './i18n';
 
 export default function App() {
   const [verificationSession, setVerificationSession] = useState(true);
@@ -71,7 +72,11 @@ export default function App() {
   }, [utilisateur]);
 
   useEffect(() => {
-    recupererSession()
+    // La langue choisie est relue AVANT la session : l'ecran de connexion
+    // doit deja sortir dans la bonne langue, pas basculer apres coup.
+    chargerLangue()
+      .catch(() => {})
+      .then(() => recupererSession())
       .then((session) => setUtilisateur(session?.user ?? null))
       .finally(() => setVerificationSession(false));
   }, []);

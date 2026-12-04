@@ -26,6 +26,9 @@ import { obtenirConfiguration } from '../configuration';
 import { Ligne, Tirage, TypeJeu, TicketResponse } from '../types';
 import { genererRecuHtml } from '../receipt';
 import { imprimerFichesSunmi } from '../sunmiPrint';
+// « t » est deja pris dans ce fichier par une variable de ticket : on
+// importe la fonction de traduction sous le nom « tr ».
+import { t as tr, useLangue } from '../i18n';
 import { TOUCHE_RETOUR, usePaddingEntete } from './enteteEcran';
 
 /**
@@ -123,6 +126,7 @@ function nettoyerMontant(texte: string): string {
 }
 
 export default function EcranCreerFiche({ utilisateur, onRetour, depart }: Props) {
+  useLangue(); // redessine l ecran quand la langue change
   const paddingEntete = usePaddingEntete();
   // Marge basse : sur les POS avec barre de navigation logicielle (Sunmi V2s),
   // le dernier bouton du recu passait dessous et devenait inaccessible.
@@ -1178,7 +1182,7 @@ export default function EcranCreerFiche({ utilisateur, onRetour, depart }: Props
     return (
       <View style={styles.centre}>
         <ActivityIndicator size="large" />
-        <Text style={styles.texteRecu}>Chargement...</Text>
+        <Text style={styles.texteRecu}>{tr('Chargement...')}</Text>
       </View>
     );
   }
@@ -1206,7 +1210,7 @@ export default function EcranCreerFiche({ utilisateur, onRetour, depart }: Props
 
             {t.mises.some((m) => m.mariage_bonus) && (
               <>
-                <Text style={styles.titreBonus}>Mariage Gratuit</Text>
+                <Text style={styles.titreBonus}>{tr('Mariage Gratuit')}</Text>
                 {t.mises.filter((m) => m.mariage_bonus).map((mise) => (
                   <View key={mise.id} style={styles.ligneRecu}>
                     <Text style={styles.texteRecu}>{mise.type_jeu.nom} - {mise.numero} x {mise.numero_2}</Text>
@@ -1316,7 +1320,7 @@ export default function EcranCreerFiche({ utilisateur, onRetour, depart }: Props
 
       <ScrollView style={styles.zoneListe} keyboardShouldPersistTaps="handled">
         {zonesAffichees.length === 0 ? (
-          <Text style={styles.listeVide}>Selectionne au moins une loterie.</Text>
+          <Text style={styles.listeVide}>{tr('Selectionne au moins une loterie.')}</Text>
         ) : (
           zonesAffichees.map((zone) => {
             const lignesZone = lignes.filter((l) => l.tirage.id === zone.id);
@@ -1352,7 +1356,7 @@ export default function EcranCreerFiche({ utilisateur, onRetour, depart }: Props
                 </View>
 
                 {lignesZone.length === 0 ? (
-                  <Text style={styles.listeVide}>Aucun numero saisi pour cette zone.</Text>
+                  <Text style={styles.listeVide}>{tr('Aucun numero saisi pour cette zone.')}</Text>
                 ) : (
                   regrouperParLabel(lignesZone).map((groupe) => (
                     <View key={groupe.label}>
@@ -1458,7 +1462,7 @@ export default function EcranCreerFiche({ utilisateur, onRetour, depart }: Props
             maxLength={7}
             value={numero}
             onChangeText={(texte) => setNumero(nettoyerNumeroPrincipal(texte))}
-            placeholder={combinaisonManuelle ? 'Boule 1' : 'Boule'}
+            placeholder={combinaisonManuelle ? tr('Boule 1') : tr('Boule')}
             placeholderTextColor="#999"
           />
           <TouchableOpacity
@@ -1476,7 +1480,7 @@ export default function EcranCreerFiche({ utilisateur, onRetour, depart }: Props
               maxLength={typeJeuEffectif?.nombre_chiffres ?? 3}
               value={numero2}
               onChangeText={(texte) => setNumero2(nettoyerNumero(texte))}
-              placeholder="Boule 2"
+              placeholder={tr('Boule 2')}
               placeholderTextColor="#999"
             />
           </View>
@@ -1487,7 +1491,7 @@ export default function EcranCreerFiche({ utilisateur, onRetour, depart }: Props
             keyboardType="decimal-pad"
             value={montant}
             onChangeText={(texte) => setMontant(nettoyerMontant(texte))}
-            placeholder="Mise"
+            placeholder={tr('Mise')}
             placeholderTextColor="#999"
           />
           <TouchableOpacity
@@ -1507,7 +1511,7 @@ export default function EcranCreerFiche({ utilisateur, onRetour, depart }: Props
         activeOpacity={0.85}
         disabled={occupe}
       >
-        <Text style={styles.boutonEntrerTexte}>Entrer</Text>
+        <Text style={styles.boutonEntrerTexte}>{tr('Entrer')}</Text>
       </TouchableOpacity>
 
       <Modal visible={modalPaireVisible} transparent animationType="fade" onRequestClose={fermerModalAuto}>
@@ -1549,10 +1553,10 @@ export default function EcranCreerFiche({ utilisateur, onRetour, depart }: Props
                 style={[styles.boutonPlein, styles.boutonSecondaire, { flex: 1 }]}
                 onPress={fermerModalAuto}
               >
-                <Text style={styles.boutonPleinTexte}>Annuler</Text>
+                <Text style={styles.boutonPleinTexte}>{tr('Annuler')}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.boutonPlein, { flex: 1 }]} onPress={genererBoulesAuto}>
-                <Text style={styles.boutonPleinTexte}>Valider</Text>
+                <Text style={styles.boutonPleinTexte}>{tr('Valider')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -1563,7 +1567,7 @@ export default function EcranCreerFiche({ utilisateur, onRetour, depart }: Props
       <Modal visible={!!ligneEnEdition} transparent animationType="fade" onRequestClose={() => setLigneEnEdition(null)}>
         <View style={styles.fondModal}>
           <View style={styles.carteModal}>
-            <Text style={styles.titreModal}>Modifier la ligne</Text>
+            <Text style={styles.titreModal}>{tr('Modifier la ligne')}</Text>
             <View style={styles.modalChamps}>
               <View style={styles.modalChamp}>
                 <TextInput
@@ -1588,7 +1592,7 @@ export default function EcranCreerFiche({ utilisateur, onRetour, depart }: Props
                     maxLength={ligneEnEdition?.typeJeu.nombre_chiffres}
                     value={numero2EditionLigne}
                     onChangeText={(texte) => setNumero2EditionLigne(nettoyerNumero(texte))}
-                    placeholder="Boule 2"
+                    placeholder={tr('Boule 2')}
                     placeholderTextColor="#999"
                   />
                 </View>
@@ -1599,7 +1603,7 @@ export default function EcranCreerFiche({ utilisateur, onRetour, depart }: Props
                   keyboardType="decimal-pad"
                   value={montantEditionLigne}
                   onChangeText={(texte) => setMontantEditionLigne(nettoyerMontant(texte))}
-                  placeholder="Mise"
+                  placeholder={tr('Mise')}
                   placeholderTextColor="#999"
                 />
               </View>
@@ -1609,10 +1613,10 @@ export default function EcranCreerFiche({ utilisateur, onRetour, depart }: Props
                 style={[styles.boutonPlein, styles.boutonSecondaire, { flex: 1 }]}
                 onPress={() => setLigneEnEdition(null)}
               >
-                <Text style={styles.boutonPleinTexte}>Annuler</Text>
+                <Text style={styles.boutonPleinTexte}>{tr('Annuler')}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.boutonPlein, { flex: 1 }]} onPress={enregistrerEditionLigne}>
-                <Text style={styles.boutonPleinTexte}>Enregistrer</Text>
+                <Text style={styles.boutonPleinTexte}>{tr('Enregistrer')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -1636,10 +1640,10 @@ export default function EcranCreerFiche({ utilisateur, onRetour, depart }: Props
                 style={[styles.boutonPlein, styles.boutonSecondaire, { flex: 1 }]}
                 onPress={() => setGroupeEnEdition(null)}
               >
-                <Text style={styles.boutonPleinTexte}>Annuler</Text>
+                <Text style={styles.boutonPleinTexte}>{tr('Annuler')}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.boutonPlein, { flex: 1 }]} onPress={enregistrerEditionGroupe}>
-                <Text style={styles.boutonPleinTexte}>Valider</Text>
+                <Text style={styles.boutonPleinTexte}>{tr('Valider')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -1650,7 +1654,7 @@ export default function EcranCreerFiche({ utilisateur, onRetour, depart }: Props
       <Modal visible={zoneEnEdition !== null} transparent animationType="fade" onRequestClose={() => setZoneEnEdition(null)}>
         <View style={styles.fondModal}>
           <View style={styles.carteModal}>
-            <Text style={styles.titreModal}>Nouveau montant pour toute la zone</Text>
+            <Text style={styles.titreModal}>{tr('Nouveau montant pour toute la zone')}</Text>
             <TextInput
               ref={refInputZone}
               style={styles.champInput}
@@ -1663,10 +1667,10 @@ export default function EcranCreerFiche({ utilisateur, onRetour, depart }: Props
                 style={[styles.boutonPlein, styles.boutonSecondaire, { flex: 1 }]}
                 onPress={() => setZoneEnEdition(null)}
               >
-                <Text style={styles.boutonPleinTexte}>Annuler</Text>
+                <Text style={styles.boutonPleinTexte}>{tr('Annuler')}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={[styles.boutonPlein, { flex: 1 }]} onPress={enregistrerEditionZone}>
-                <Text style={styles.boutonPleinTexte}>Valider</Text>
+                <Text style={styles.boutonPleinTexte}>{tr('Valider')}</Text>
               </TouchableOpacity>
             </View>
           </View>

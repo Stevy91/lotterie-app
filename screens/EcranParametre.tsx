@@ -8,6 +8,8 @@ import { Utilisateur } from '../auth';
 import EcranCommission from './EcranCommission';
 import EcranCompte from './EcranCompte';
 import EcranImprimante from './EcranImprimante';
+import EcranLangue from './EcranLangue';
+import { t, useLangue } from '../i18n';
 import EcranNumeroGagnant from './EcranNumeroGagnant';
 import EcranTirageDisponible from './EcranTirageDisponible';
 import { usePaddingEntete } from './enteteEcran';
@@ -22,9 +24,10 @@ function bientotDisponible(fonctionnalite: string) {
 }
 
 export default function EcranParametre({ utilisateur, onDeconnecter }: Props) {
+  useLangue(); // se redessine quand la langue change
   const paddingEntete = usePaddingEntete();
   const [configuration, setConfiguration] = useState<Record<string, string>>({});
-  const [sousEcran, setSousEcran] = useState<'accueil' | 'compte' | 'tirages' | 'numeros-gagnants' | 'commission' | 'imprimante'>('accueil');
+  const [sousEcran, setSousEcran] = useState<'accueil' | 'compte' | 'tirages' | 'numeros-gagnants' | 'commission' | 'imprimante' | 'langue'>('accueil');
   const [logoUrl, setLogoUrl] = useState<string | null>(utilisateur.logo_url);
   const [televersementEnCours, setTeleversementEnCours] = useState(false);
 
@@ -104,9 +107,13 @@ export default function EcranParametre({ utilisateur, onDeconnecter }: Props) {
     return <EcranImprimante onRetour={() => setSousEcran('accueil')} />;
   }
 
+  if (sousEcran === 'langue') {
+    return <EcranLangue onRetour={() => setSousEcran('accueil')} />;
+  }
+
   return (
     <ScrollView style={[styles.conteneur, paddingEntete]} contentContainerStyle={{ paddingBottom: 40 }}>
-      <Text style={styles.titre}>Parametre</Text>
+      <Text style={styles.titre}>{t('Parametre')}</Text>
 
       <View style={styles.grille}>
         <TouchableOpacity
@@ -117,7 +124,7 @@ export default function EcranParametre({ utilisateur, onDeconnecter }: Props) {
           <View style={styles.iconeCercle}>
             <Ionicons name="wallet-outline" size={22} color="#fff" />
           </View>
-          <Text style={styles.boutonTexte}>Compte $</Text>
+          <Text style={styles.boutonTexte}>{t('Compte $')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -128,7 +135,7 @@ export default function EcranParametre({ utilisateur, onDeconnecter }: Props) {
           <View style={styles.iconeCercle}>
             <Ionicons name="calendar-outline" size={22} color="#fff" />
           </View>
-          <Text style={styles.boutonTexte}>Tirage Disponible</Text>
+          <Text style={styles.boutonTexte}>{t('Tirage Disponible')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -139,7 +146,7 @@ export default function EcranParametre({ utilisateur, onDeconnecter }: Props) {
           <View style={styles.iconeCercle}>
             <Ionicons name="trophy-outline" size={22} color="#fff" />
           </View>
-          <Text style={styles.boutonTexte}>Numero Gagnant</Text>
+          <Text style={styles.boutonTexte}>{t('Numero Gagnant')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -150,7 +157,7 @@ export default function EcranParametre({ utilisateur, onDeconnecter }: Props) {
           <View style={styles.iconeCercle}>
             <Ionicons name="cash-outline" size={22} color="#fff" />
           </View>
-          <Text style={styles.boutonTexte}>Ma commission</Text>
+          <Text style={styles.boutonTexte}>{t('Ma commission')}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -161,7 +168,18 @@ export default function EcranParametre({ utilisateur, onDeconnecter }: Props) {
           <View style={styles.iconeCercle}>
             <Ionicons name="print-outline" size={22} color="#fff" />
           </View>
-          <Text style={styles.boutonTexte}>Imprimante</Text>
+          <Text style={styles.boutonTexte}>{t('Imprimante')}</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.carteBouton, { backgroundColor: '#0d9488' }]}
+          activeOpacity={0.85}
+          onPress={() => setSousEcran('langue')}
+        >
+          <View style={styles.iconeCercle}>
+            <Ionicons name="language-outline" size={22} color="#fff" />
+          </View>
+          <Text style={styles.boutonTexte}>{t('Langue')}</Text>
         </TouchableOpacity>
       </View>
 
