@@ -301,7 +301,7 @@ export const KREYOL: Record<string, string> = {
   'Vise le QR code au bas de la fiche': 'Vize kòd QR ki anba fich la',
   'Saisir le numero': 'Antre nimewo a',
   'Numero de la fiche': 'Nimewo fich la',
-  'Ex: TCK-XXXXXXXX': 'Egz: TCK-XXXXXXXX',
+  'Ex: TCK-00013': 'Egz: TCK-00013',
   Ouvrir: 'Louvri',
   'Aucune fiche ne correspond a ce numero.':
     'Pa gen fich ki mache ak nimewo sa a.',

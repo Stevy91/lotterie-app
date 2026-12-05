@@ -145,7 +145,7 @@ export default function EcranScanner({ utilisateur }: Props) {
             <Text style={styles.titreSaisie}>{tr('Numero de la fiche')}</Text>
             <TextInput
               style={styles.champSaisie}
-              placeholder={tr('Ex: TCK-XXXXXXXX')}
+              placeholder={tr('Ex: TCK-00013')}
               placeholderTextColor="#999"
               autoCapitalize="characters"
               autoFocus
