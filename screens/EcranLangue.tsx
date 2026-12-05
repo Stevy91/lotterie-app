@@ -63,9 +63,7 @@ export default function EcranLangue({ onRetour }: Props) {
         {/* Dit franchement ou en est la traduction : un vendeur qui voit du
             francais apres avoir choisi le kreyol doit savoir que c'est normal
             et non une panne. */}
-        <Text style={styles.note}>
-          Tradiksyon kreyòl la ap kontinye. Tèks ki poko tradui ap parèt an franse.
-        </Text>
+        <Text style={styles.note}>Tradiksyon kreyòl la ap kontinye. Tèks ki poko tradui ap parèt an franse.</Text>
       </ScrollView>
     </View>
   );

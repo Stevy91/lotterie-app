@@ -19,7 +19,7 @@ import EcranParametre from './screens/EcranParametre';
 import EcranRapport from './screens/EcranRapport';
 import EcranScanner from './screens/EcranScanner';
 import PopupGlobal from './screens/PopupGlobal';
-import { chargerLangue } from './i18n';
+import { chargerLangue, t as tr, useLangue } from './i18n';
 
 export default function App() {
   const [verificationSession, setVerificationSession] = useState(true);
@@ -129,6 +129,8 @@ export default function App() {
     naviguer(nouvelOnglet === 'fiche' ? { onglet: 'fiche', ecran: 'accueil' } : { onglet: nouvelOnglet });
   }
 
+  // Les titres restent ecrits en francais : c'est la cle de traduction, pas
+  // le texte affiche (voir tr() au point d'affichage).
   const titresParDestination: Record<Exclude<Destination, 'creer'>, string> = {
     'liste-toutes': 'Liste Fiches',
     'liste-annulees': 'Liste Fiches Supprimees',
@@ -175,7 +177,7 @@ export default function App() {
   } else {
     contenu = (
       <EcranListeFiches
-        titre={titresParDestination[ecran]}
+        titre={tr(titresParDestination[ecran])}
         filtre={filtreParDestination[ecran]}
         utilisateur={utilisateur}
         onRetour={retournerOuAccueil}
@@ -234,6 +236,7 @@ function Racine({
 }
 
 function EcranConnexion({ onConnecte }: { onConnecte: (u: Utilisateur) => void }) {
+  useLangue(); // l'ecran de connexion suit la langue choisie sur ce terminal
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [motDePasseVisible, setMotDePasseVisible] = useState(false);
@@ -307,7 +310,7 @@ function EcranConnexion({ onConnecte }: { onConnecte: (u: Utilisateur) => void }
             autoCorrect={false}
             value={username}
             onChangeText={setUsername}
-            placeholder="Nom d'utilisateur"
+            placeholder={tr("Nom d'utilisateur")}
             placeholderTextColor="rgba(18,45,80,0.5)"
           />
         </View>
@@ -318,7 +321,7 @@ function EcranConnexion({ onConnecte }: { onConnecte: (u: Utilisateur) => void }
             secureTextEntry={!motDePasseVisible}
             value={password}
             onChangeText={setPassword}
-            placeholder="Mot de passe"
+            placeholder={tr('Mot de passe')}
             placeholderTextColor="rgba(18,45,80,0.5)"
           />
           <TouchableOpacity onPress={() => setMotDePasseVisible((v) => !v)} hitSlop={10}>
@@ -327,7 +330,7 @@ function EcranConnexion({ onConnecte }: { onConnecte: (u: Utilisateur) => void }
         </View>
 
         <TouchableOpacity style={styles.loginBouton} onPress={seConnecter} disabled={enCours} activeOpacity={0.85}>
-          {enCours ? <ActivityIndicator color="#fff" /> : <Text style={styles.loginBoutonTexte}>Se connecter</Text>}
+          {enCours ? <ActivityIndicator color="#fff" /> : <Text style={styles.loginBoutonTexte}>{tr('Se connecter')}</Text>}
         </TouchableOpacity>
       </View>
     </View>
