@@ -6,9 +6,15 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { appelApi } from '../api';
 import { Utilisateur } from '../auth';
+import SelecteurDate from '../composants/SelecteurDate';
 import { TicketResponse } from '../types';
 import EcranDetailFiche from './EcranDetailFiche';
 import { t as tr, useLangue } from '../i18n';
+
+/** La date au format attendu par l'API (AAAA-MM-JJ), au fuseau du terminal. */
+function versDateApi(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
 
 interface Props {
   utilisateur: Utilisateur;
@@ -25,6 +31,11 @@ export default function EcranScanner({ utilisateur }: Props) {
   const [saisieVisible, setSaisieVisible] = useState(false);
   const [numeroSaisi, setNumeroSaisi] = useState('');
   const [rechercheEnCours, setRechercheEnCours] = useState(false);
+  // Le numero repart de TCK-0001 chaque matin : il ne designe une fiche qu'avec
+  // sa journee. Par defaut aujourd'hui -- le vendeur verifie presque toujours
+  // une fiche qu'il vient de vendre -- et la date imprimee sur la fiche permet
+  // de remonter plus loin.
+  const [dateFiche, setDateFiche] = useState(new Date());
 
   // Le detail d'une fiche scannee s'ouvre par-dessus la camera : le bouton
   // retour du POS revient au scanner plutot que de quitter l'onglet.
@@ -46,7 +57,9 @@ export default function EcranScanner({ utilisateur }: Props) {
     if (!numero) return;
     try {
       setRechercheEnCours(true);
-      const reponse = await appelApi(`/tickets/numero/${encodeURIComponent(numero)}`);
+      const reponse = await appelApi(
+        `/tickets/numero/${encodeURIComponent(numero)}?date=${versDateApi(dateFiche)}`
+      );
       if (!reponse.ok) {
         setErreur(tr('Aucune fiche ne correspond a ce numero.'));
         return;
@@ -54,6 +67,7 @@ export default function EcranScanner({ utilisateur }: Props) {
       const ticket: TicketResponse = await reponse.json();
       setSaisieVisible(false);
       setNumeroSaisi('');
+      setDateFiche(new Date());
       setErreur(null);
       setTicketId(ticket.id);
     } catch {
@@ -145,19 +159,31 @@ export default function EcranScanner({ utilisateur }: Props) {
             <Text style={styles.titreSaisie}>{tr('Numero de la fiche')}</Text>
             <TextInput
               style={styles.champSaisie}
-              placeholder={tr('Ex: TCK-00013')}
+              placeholder={tr('Ex: TCK-0586')}
               placeholderTextColor="#999"
               autoCapitalize="characters"
               autoFocus
               value={numeroSaisi}
               onChangeText={setNumeroSaisi}
             />
+
+            {/* Le meme numero existe une fois par jour : la date imprimee sur
+                la fiche dit de laquelle il s'agit. */}
+            <Text style={styles.labelDate}>{tr('Date imprimee sur la fiche')}</Text>
+            <SelecteurDate
+              date={dateFiche}
+              onChangerDate={setDateFiche}
+              style={styles.champDate}
+              texteStyle={styles.texteDate}
+            />
+
             <View style={styles.boutonsSaisie}>
               <TouchableOpacity
                 style={[styles.boutonSaisie, styles.boutonSaisieSecondaire]}
                 onPress={() => {
                   setSaisieVisible(false);
                   setNumeroSaisi('');
+                  setDateFiche(new Date());
                 }}
               >
                 <Text style={styles.boutonSaisieTexte}>{tr('Annuler')}</Text>
@@ -312,6 +338,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     fontSize: 15,
     // Couleur explicite : sinon blanche en mode sombre, sur ce fond clair.
+    color: '#111827',
+  },
+  labelDate: {
+    marginTop: 14,
+    marginBottom: 6,
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#6b7280',
+  },
+  champDate: {
+    borderWidth: 1.5,
+    borderColor: '#e5e7eb',
+    backgroundColor: '#f9fafb',
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+  },
+  texteDate: {
+    fontSize: 15,
+    fontWeight: '600',
     color: '#111827',
   },
   boutonsSaisie: {
