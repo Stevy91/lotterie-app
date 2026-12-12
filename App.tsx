@@ -192,6 +192,10 @@ export default function App() {
         afficherNav={afficherNav}
         onglet={onglet}
         onChangerOnglet={changerOnglet}
+        onCreer={() => naviguer({ onglet: 'fiche', ecran: 'creer' })}
+        // Meme regle que la carte « Creer Fiche » de l'accueil : un agent
+        // principal supervise mais ne vend pas.
+        afficherCreer={Boolean(utilisateur) && utilisateur?.role !== 'agent'}
         connecte={Boolean(utilisateur)}
       />
     </SafeAreaProvider>
@@ -212,12 +216,16 @@ function Racine({
   afficherNav,
   onglet,
   onChangerOnglet,
+  onCreer,
+  afficherCreer,
   connecte,
 }: {
   contenu: React.ReactNode;
   afficherNav: boolean;
   onglet: Onglet;
   onChangerOnglet: (o: Onglet) => void;
+  onCreer: () => void;
+  afficherCreer: boolean;
   connecte: boolean;
 }) {
   const insets = useSafeAreaInsets();
@@ -226,7 +234,14 @@ function Racine({
     <View style={styles.racine}>
       <StatusBar style="dark" />
       <View style={styles.zoneContenu}>{contenu}</View>
-      {afficherNav && <BarreNavigation onglet={onglet} onChanger={onChangerOnglet} />}
+      {afficherNav && (
+        <BarreNavigation
+          onglet={onglet}
+          onChanger={onChangerOnglet}
+          onCreer={onCreer}
+          afficherCreer={afficherCreer}
+        />
+      )}
       {connecte && insets.top > 0 && (
         <View pointerEvents="none" style={[styles.bandeStatut, { height: insets.top }]} />
       )}
