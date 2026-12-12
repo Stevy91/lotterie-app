@@ -232,7 +232,9 @@ const styles = StyleSheet.create({
   contenu: {
     padding: 20,
     paddingTop: 54,
-    paddingBottom: 30,
+    // De quoi faire passer les dernieres cartes au-dessus du bouton « + »,
+    // qui flotte a cheval sur la barre de navigation.
+    paddingBottom: 62,
   },
 
   entete: {
